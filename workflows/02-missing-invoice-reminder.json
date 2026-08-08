@@ -1,0 +1,208 @@
+{
+  "name": "Missing Invoice Reminder [DEMO]",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "months",
+              "triggerAtDayOfMonth": 19,
+              "triggerAtHour": 6,
+              "triggerAtMinute": 30
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "a74b8aa1-3cbc-4238-9e32-6ab1310d7775",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5dc874c1-a834-4135-bb6c-5ddf53bbb316",
+              "name": "=folderName",
+              "value": "={{$now.minus({months: 1}).toFormat('yyyy-MM')}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "cec44975-06e3-42e5-bdc6-02eeb2cad9aa",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "sendTo": "REPLACE_WITH_YOUR_EMAIL",
+        "subject": "=🔴Automatyzacja Faktur: Ręczna weryfikacja {{ $('Edit Fields').item.json.folderName }}",
+        "emailType": "text",
+        "message": "=Cześć!\n\nW Twojej skrzynce czeka {{$items(\"Ręczna weryfikacja\").length}} maili z etykietą \"Ręczna weryfikacja\", które wymagają Twojej uwagi.\n\nProszę wgraj brakujące faktury na Google Drive do 20 dnia bieżącego miesiąca do godziny 12:00. Po tym czasie automatycznie wyślę komplet dokumentów do księgowej.\n\nLink do dysku: {{ $json.webViewLink }}\n\nDziękuję!",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        848,
+        0
+      ],
+      "id": "f423b4d7-8340-4580-91cc-838c88c18e23",
+      "name": "Reminder",
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "REPLACE_WITH_YOUR_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "simple": false,
+        "filters": {
+          "labelIds": "={{ [\"REPLACE_WITH_LABEL_ID_MANUAL_REVIEW\"] }}",
+          "receivedAfter": "={{$now.minus({months: 1}).startOf('Month').toFormat('yyyy-MM-dd')}}",
+          "receivedBefore": "={{$now.minus({months: 1}).endOf('month').toFormat('yyyy-MM-dd')}}"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        432,
+        0
+      ],
+      "id": "31341408-6ae3-4d9d-86f2-6db4aff76609",
+      "name": "Ręczna weryfikacja",
+      "alwaysOutputData": false,
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "REPLACE_WITH_YOUR_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "queryString": "={{ $('Edit Fields').item.json.folderName }}",
+        "limit": 1,
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "value": "REPLACE_WITH_YOUR_DRIVE_FOLDER_ID",
+            "mode": "list",
+            "cachedResultName": "Cost Invoices (root folder)"
+          }
+        },
+        "options": {
+          "fields": [
+            "webViewLink"
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        640,
+        0
+      ],
+      "id": "e49c1eaa-50b4-4a3f-9995-9d02f86e5418",
+      "name": "Znajdź URL faktury",
+      "executeOnce": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "name": "REPLACE_WITH_YOUR_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## CO ROBI TEN WORKFLOW\n- Wysyła przypomnienie, jeden dzień przed automatyczną wysyłką faktur do księgowej. \n- Przypomnienie dotyczy przesłania faktur w postaci grafiki, z Gmaila do folderu na Dysku Google, z fakturami z tego miesiąca. Faktury te znajdują się w Gmailu w folderze 'Ręczna weryfikacja'.\n- Przypomnienie ma postać maila i brzmi tak:\n\n\"\nCześć!\n\nW Twojej skrzynce czeka [liczba] maili z etykietą \"Ręczna weryfikacja\", które wymagają Twojej uwagi.\n\nProszę wgraj brakujące faktury na Google Drive do 20 dnia bieżącego miesiąca do godziny 12:00. Po tym czasie automatycznie wyślę komplet dokumentów do księgowej.\n\nLink do dysku: [link]\n\nDziękuję!\n\"",
+        "height": 464,
+        "width": 560
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        240,
+        -512
+      ],
+      "id": "cdefc82d-e68a-4c6f-b96a-3d63aae07136",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Ręczna weryfikacja",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ręczna weryfikacja": {
+      "main": [
+        [
+          {
+            "node": "Znajdź URL faktury",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Znajdź URL faktury": {
+      "main": [
+        [
+          {
+            "node": "Reminder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "Europe/Warsaw",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

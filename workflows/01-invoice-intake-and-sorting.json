@@ -1,0 +1,615 @@
+{
+  "name": "Invoice Intake and Sorting [DEMO]",
+  "nodes": [
+    {
+      "parameters": {
+        "resource": "folder",
+        "name": "={{ $('Set \"YYYY-MM\"').item.json.folderName }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_YOUR_DRIVE_FOLDER_ID",
+          "mode": "list",
+          "cachedResultName": "Cost Invoices (root folder)"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1264,
+        -48
+      ],
+      "id": "3e69398f-ebd4-4ffd-af44-eb1e5725c891",
+      "name": "Utwórz folder \"YYYY-MM\"",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "name": "REPLACE_WITH_YOUR_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "move",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('Wgraj główny folder').item.json.id }}",
+          "mode": "id"
+        },
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1456,
+        -48
+      ],
+      "id": "9cf7401d-07ad-450d-a8a7-6f2420a501e3",
+      "name": "Przenieś do folderu2",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "name": "REPLACE_WITH_YOUR_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "move",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('Wgraj główny folder').item.json.id }}",
+          "mode": "id"
+        },
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "={{ $('Znajdź folder').item.json.id }}",
+          "mode": "id"
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1264,
+        -256
+      ],
+      "id": "81e89591-d702-42fd-bdb2-44356966047d",
+      "name": "Przenieś do folderu1",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "name": "REPLACE_WITH_YOUR_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "99f3b172-a059-42b6-8e43-d85c9f4a39c8",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1056,
+        -160
+      ],
+      "id": "5351469b-4739-4850-818c-92f0eafe43f7",
+      "name": "Czy istnieje?",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "queryString": "={{ $json.folderName }}",
+        "limit": 1,
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "value": "REPLACE_WITH_YOUR_DRIVE_FOLDER_ID",
+            "mode": "list",
+            "cachedResultName": "Cost Invoices (root folder)"
+          },
+          "whatToSearch": "folders"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        848,
+        -160
+      ],
+      "id": "b07273e6-43f9-4a50-8b5a-6d2c08327cd0",
+      "name": "Znajdź folder",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "name": "REPLACE_WITH_YOUR_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "06fefea4-af89-4d54-a0de-34834790254f",
+              "name": "=folderName",
+              "value": "={{$now.toFormat('yyyy-MM')}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        640,
+        -160
+      ],
+      "id": "677e3c0d-749b-49bf-a5f3-0c45d218ee34",
+      "name": "Set \"YYYY-MM\""
+    },
+    {
+      "parameters": {
+        "inputDataFieldName": "attachment_0",
+        "name": "={{$binary.attachment_0.fileName}}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_YOUR_DRIVE_FOLDER_ID",
+          "mode": "list",
+          "cachedResultName": "Cost Invoices (root folder)"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        432,
+        -160
+      ],
+      "id": "a0bdf68f-99ba-45b2-91c4-d6d27f710d1c",
+      "name": "Wgraj główny folder",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "name": "REPLACE_WITH_YOUR_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "removeLabels",
+        "messageId": "={{ $('Nowa FV').item.json.id }}",
+        "labelIds": "={{ [\"REPLACE_WITH_LABEL_ID_INBOX_INVOICES\"] }}"
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        432,
+        64
+      ],
+      "id": "179e5fe5-3a6e-4dd2-8dac-fc810ac40013",
+      "name": "Remove label from message1",
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "REPLACE_WITH_YOUR_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $('Nowa FV').item.json.id }}",
+        "labelIds": "={{ [\"REPLACE_WITH_LABEL_ID_MANUAL_REVIEW\"] }}"
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        640,
+        64
+      ],
+      "id": "a1d35cdc-d661-41a0-b98b-401bfd851f11",
+      "name": "Add label to message1",
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "REPLACE_WITH_YOUR_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "labelIds": "={{ [\"REPLACE_WITH_LABEL_ID_INBOX_INVOICES\"] }}"
+        },
+        "options": {
+          "downloadAttachments": true
+        }
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "eabb27d3-8d9a-4b18-9e0c-e37ace2327e1",
+      "name": "Nowa FV",
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "REPLACE_WITH_YOUR_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $json.id }}",
+        "labelIds": "={{ [\"REPLACE_WITH_LABEL_ID_PROCESSED\"] }}"
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1648,
+        -256
+      ],
+      "id": "244dd5b0-a6fb-45c2-815d-2fe66b2d6edc",
+      "name": "Dodaj do \"Przetworzone\"",
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "REPLACE_WITH_YOUR_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## CO ROBI TEN WORKFLOW\n1. Co minutę sprawdza skrzynkę pocztową czy nie pojawiła się nowa faktura\n\n2. Sprawdza maila czy ma załącznik.\n\n- Jeśli TAK:\nprzesyła go do folderu na Dysku Google do folderu z fakturami kosztowymi, do folderu z aktualną datą, np. '2026-08-05'\n\n- Jeśli NIE:\nprzesyła go do folderu 'Ręczna weryfikacja' na Gmailu. Użytkownik musi ręcznie przesłać fakturę z takiego maila do folderu z fakturami z danego miesiąca np. '2026-08-05', na Dysku Google.\n\n3. Po przesłaniu faktury na Dysk Google, przenosi mail z fakturą do zakładki 'Przetworzone' na Gmailu i usuwa mail z zakładki 'Faktury' na Gmailu.",
+        "height": 416,
+        "width": 480
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        624,
+        -640
+      ],
+      "id": "9c0956c9-7174-4cde-ad6d-5a27e242e7b0",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "operation": "removeLabels",
+        "messageId": "={{ $('Nowa FV').item.json.id }}",
+        "labelIds": "={{ [\"REPLACE_WITH_LABEL_ID_INBOX_INVOICES\"] }}"
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        864,
+        64
+      ],
+      "id": "e31df513-b828-4698-84ee-c5875ec42d18",
+      "name": "Remove label from message2",
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "REPLACE_WITH_YOUR_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "removeLabels",
+        "messageId": "={{ $('Nowa FV').item.json.id }}",
+        "labelIds": "={{ [\"REPLACE_WITH_LABEL_ID_INBOX_INVOICES\"] }}"
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1456,
+        -256
+      ],
+      "id": "9decd23f-46c2-4684-a21e-9bece0976b2b",
+      "name": "Usuń \"Faktury\"-v1",
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "REPLACE_WITH_YOUR_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "removeLabels",
+        "messageId": "={{ $('Nowa FV').item.json.id }}",
+        "labelIds": "={{ [\"REPLACE_WITH_LABEL_ID_INBOX_INVOICES\"] }}"
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1648,
+        -48
+      ],
+      "id": "4a65366a-b00d-4baf-8f15-4cc03553c904",
+      "name": "Usuń \"Faktury\"-v2",
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "REPLACE_WITH_YOUR_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $json.id }}",
+        "labelIds": "={{ [\"REPLACE_WITH_LABEL_ID_PROCESSED\"] }}"
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1824,
+        -48
+      ],
+      "id": "a12ea0b8-369c-4fec-9515-f45cb00f02a3",
+      "name": "Dodaj do \"Przetworzone\"1",
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "REPLACE_WITH_YOUR_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "f9883dba-0d6d-43fa-b7d0-899d3d113f0a",
+              "leftValue": "={{$binary.attachment_0}}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "9bbf71d2-2e00-41a9-886f-b97f807698cf",
+      "name": "Has attachment?"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Utwórz folder \"YYYY-MM\"": {
+      "main": [
+        [
+          {
+            "node": "Przenieś do folderu2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Przenieś do folderu2": {
+      "main": [
+        [
+          {
+            "node": "Usuń \"Faktury\"-v2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Przenieś do folderu1": {
+      "main": [
+        [
+          {
+            "node": "Usuń \"Faktury\"-v1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Czy istnieje?": {
+      "main": [
+        [
+          {
+            "node": "Przenieś do folderu1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Utwórz folder \"YYYY-MM\"",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Znajdź folder": {
+      "main": [
+        [
+          {
+            "node": "Czy istnieje?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set \"YYYY-MM\"": {
+      "main": [
+        [
+          {
+            "node": "Znajdź folder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wgraj główny folder": {
+      "main": [
+        [
+          {
+            "node": "Set \"YYYY-MM\"",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove label from message1": {
+      "main": [
+        [
+          {
+            "node": "Add label to message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nowa FV": {
+      "main": [
+        [
+          {
+            "node": "Has attachment?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add label to message1": {
+      "main": [
+        [
+          {
+            "node": "Remove label from message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Usuń \"Faktury\"-v1": {
+      "main": [
+        [
+          {
+            "node": "Dodaj do \"Przetworzone\"",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Usuń \"Faktury\"-v2": {
+      "main": [
+        [
+          {
+            "node": "Dodaj do \"Przetworzone\"1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has attachment?": {
+      "main": [
+        [
+          {
+            "node": "Wgraj główny folder",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Remove label from message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "Europe/Warsaw",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}
